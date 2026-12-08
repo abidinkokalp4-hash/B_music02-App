@@ -796,6 +796,7 @@ class VideoActivity : Activity() {
         sectionTitle(list,"Ses")
         sheetRow(list, R.drawable.bm_headphones, "Ekran kapalı dinleme", onOff(listenInBackground)) { v ->
             listenInBackground = !listenInBackground; v?.text = onOff(listenInBackground)
+            android.util.Log.i("flutter", "[BMusic feature] listen-background=$listenInBackground")
             message(if (listenInBackground) "Ekran kapanınca ses devam eder" else "Ekran kapalı dinleme kapatıldı")
         }
         sheetRow(list, R.drawable.bm_volume_up, "Konuşmaları belirginleştir", onOff(speech)) { v ->

@@ -611,8 +611,16 @@ def test_video_feature_pack() -> None:
     # Screen-off listening is ON by default (Ayarlar > Arka planda video sesi is
     # passed to the native player). Tapping the sheet row toggles it, so tap it
     # twice (off, then on again) to exercise the row and still end up enabled.
+    def background_state() -> str:
+        found = re.findall(r'listen-background=(true|false)', native_log())
+        return found[-1] if found else ''
     video_tool('Ekran kapalı dinleme')
-    video_tool('Ekran kapalı dinleme')
+    first = background_state()
+    if first != 'true':
+        video_tool('Ekran kapalı dinleme')
+    deadline = time.monotonic() + 5
+    while background_state() != 'true' and time.monotonic() < deadline: time.sleep(.5)
+    assert background_state() == 'true', 'Screen-off listening could not be enabled'
     close_sheet_outside()
     # `media_session dispatch play` may reach the music session instead of the
     # video one, so press the player's own play button (as the 1.0.371 test did).
