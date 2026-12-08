@@ -891,8 +891,15 @@ class _VideoTimelineState extends State<_VideoTimeline> {
         return lo;
       }
 
+      // ScrollPosition.maxScrollExtent / pixels throw ("Null check operator")
+      // until the first layout has given the list its dimensions.
+      bool scrollReady() =>
+          scroll.hasClients &&
+          scroll.position.hasPixels &&
+          scroll.position.hasContentDimensions;
+
       void seek(double y) {
-        if (!scroll.hasClients) return;
+        if (!scrollReady() || b.maxHeight <= 0) return;
         final f = (y / b.maxHeight).clamp(0.0, 1.0);
         scroll.jumpTo(f * scroll.position.maxScrollExtent);
         setState(() => drag = f);
@@ -956,7 +963,7 @@ class _VideoTimelineState extends State<_VideoTimeline> {
                   child: AnimatedBuilder(
                       animation: scroll,
                       builder: (c, _) {
-                        final fraction = scroll.hasClients &&
+                        final fraction = scrollReady() &&
                                 scroll.position.maxScrollExtent > 0
                             ? (scroll.offset / scroll.position.maxScrollExtent)
                                 .clamp(0.0, 1.0)
@@ -970,16 +977,20 @@ class _VideoTimelineState extends State<_VideoTimeline> {
                                     color: Theme.of(c).colorScheme.primary,
                                     borderRadius: BorderRadius.circular(4))));
                       }))),
-        if (drag != null && scroll.hasClients)
+        if (drag != null &&
+            scrollReady() &&
+            rows.isNotEmpty &&
+            entries.isNotEmpty)
           Positioned(
               right: 27,
-              top: drag! * (b.maxHeight - 40),
+              top: (drag ?? 0) * (b.maxHeight - 40),
               child: IgnorePointer(
                   child: Chip(
-                      label: Text(dateLabel(
-                          entries[rows[indexAt(scroll.offset)].$1]
-                              .asset
-                              .createDateTime))))),
+                      label: Text(dateLabel(entries[rows[indexAt(scroll.offset)]
+                              .$1
+                              .clamp(0, entries.length - 1)]
+                          .asset
+                          .createDateTime))))),
       ]);
     });
   }

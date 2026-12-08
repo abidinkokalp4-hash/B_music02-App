@@ -153,6 +153,7 @@ def configure_manifest(path, channel=None):
         feat = ET.Element("uses-feature", {A + "name": "android.hardware.screen.portrait"})
         root.insert(list(root).index(root.find("application")), feat)
     feat.set(A + "required", "false")
+    feat.set(TOOLS + "replace", "android:required")  # wins over a library that merges it as required
     app = root.find("application")
     app.set(A + "label", LABEL)
     meta(app, PKG + ".STORE", "value", channel)
