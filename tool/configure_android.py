@@ -33,8 +33,8 @@ def store():
         raise SystemExit(f"BMUSIC_STORE must be one of {STORES}, not {value!r}")
     return value
 # App background (lib/core/theme/app_theme.dart AppColors.background) and accent.
-BACKGROUND = "#FF030305"
-ACCENT = "#FFA53CFF"
+BACKGROUND = "#FF14100D"
+ACCENT = "#FFFF9A3C"
 MEDIA3 = "1.11.1"
 # Media3 FFmpeg audio decoders (AC-3/E-AC-3/DTS/TrueHD/... that phones often
 # lack). Maintained by Jellyfin, LGPL, published on Maven Central.
@@ -145,6 +145,15 @@ def configure_manifest(path, channel=None):
             e.set(TOOLS + "node", "remove")   # also strips copies merged from libraries
         else:
             e.attrib.pop(TOOLS + "node", None)
+    # Fixed-portrait activities (alarm screen, Google code scanner) make Play
+    # infer android.hardware.screen.portrait as required, which drops tablets,
+    # Chromebooks and XR devices. Declare it optional.
+    feat = next((x for x in root.findall("uses-feature") if android_name(x) == "android.hardware.screen.portrait"), None)
+    if feat is None:
+        feat = ET.Element("uses-feature", {A + "name": "android.hardware.screen.portrait"})
+        root.insert(list(root).index(root.find("application")), feat)
+    feat.set(A + "required", "false")
+    feat.set(TOOLS + "replace", "android:required")  # wins over a library that merges it as required
     app = root.find("application")
     app.set(A + "label", LABEL)
     meta(app, PKG + ".STORE", "value", channel)
@@ -215,12 +224,12 @@ def configure_manifest(path, channel=None):
     for f in list(launcher.findall("intent-filter")):
         if any(android_name(x) == "android.intent.action.MAIN" for x in f.findall("action")):
             launcher.remove(f)
-    for color in ["Purple", "Blue", "Pink"]:
+    for color in ["Purple", "Violet", "Blue", "Pink"]:
         alias = component(app, "activity-alias", cls("Icon" + color))
         alias.set(A + "targetActivity", cls("MainActivity"))
         alias.set(A + "exported", "true")
         alias.set(A + "enabled", "true" if color == "Purple" else "false")
-        alias.set(A + "icon", "@drawable/icon_" + color.lower())
+        alias.set(A + "icon", "@mipmap/ic_launcher" if color == "Purple" else "@drawable/icon_" + ("purple" if color == "Violet" else color.lower()))
         alias.set(A + "label", LABEL)
         if not has_action(alias, "android.intent.action.MAIN"):
             f = ET.SubElement(alias, "intent-filter")
