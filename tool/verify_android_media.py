@@ -608,6 +608,10 @@ def test_video_feature_pack() -> None:
     gif_info = json.loads(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'stream=codec_name,width,nb_frames', '-of', 'json', str(local_gif)], text=True))['streams'][0]
     assert gif_info['codec_name'] == 'gif' and gif_info['width'] <= 320 and int(gif_info['nb_frames']) > 1
     screenshot('video-gif-export')
+    # Screen-off listening is ON by default (Ayarlar > Arka planda video sesi is
+    # passed to the native player). Tapping the sheet row toggles it, so tap it
+    # twice (off, then on again) to exercise the row and still end up enabled.
+    video_tool('Ekran kapalı dinleme')
     video_tool('Ekran kapalı dinleme')
     close_sheet_outside()
     adb('shell','cmd','media_session','dispatch','play')
