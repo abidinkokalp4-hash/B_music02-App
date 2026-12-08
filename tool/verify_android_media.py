@@ -614,7 +614,12 @@ def test_video_feature_pack() -> None:
     video_tool('Ekran kapalı dinleme')
     video_tool('Ekran kapalı dinleme')
     close_sheet_outside()
-    adb('shell','cmd','media_session','dispatch','play')
+    # `media_session dispatch play` may reach the music session instead of the
+    # video one, so press the player's own play button (as the 1.0.371 test did).
+    if 'Oynat' not in node_labels():
+        adb('shell', 'input', 'tap', '270', '450'); time.sleep(.8)
+    if not tap_label('Oynat'): raise AssertionError('Play missing for background test')
+    time.sleep(1)
     adb('shell', 'input', 'keyevent', 'KEYCODE_SLEEP')
     time.sleep(3)
     session = adb('shell', 'dumpsys', 'media_session')
